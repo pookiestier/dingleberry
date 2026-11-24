@@ -3,6 +3,12 @@
   "recaps": [
     {
       "season": "2026",
+      "week": 11,
+      "title": "ffrey Locks Up the Bye",
+      "file": "2026-week11.md"
+    },
+    {
+      "season": "2026",
       "week": 10,
       "title": "Records Fall at Both Ends",
       "file": "2026-week10.md"
