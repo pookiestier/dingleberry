@@ -84,6 +84,20 @@
       ],
       "label": "CTE & Felonies vs. Saquon McConkey",
       "recap": "2026-11"
+    },
+    {
+      "season": "2026",
+      "week": 13,
+      "roster_ids": [
+        1,
+        3
+      ],
+      "owner_ids": [
+        "412077786363076608",
+        "859589535099666432"
+      ],
+      "label": "Save Me Drake Maye! vs. Pound the A-Gap",
+      "recap": "2026-12"
     }
   ]
 }

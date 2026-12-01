@@ -3,6 +3,12 @@
   "recaps": [
     {
       "season": "2026",
+      "week": 12,
+      "title": "The Tank Hits 230",
+      "file": "2026-week12.md"
+    },
+    {
+      "season": "2026",
       "week": 11,
       "title": "ffrey Locks Up the Bye",
       "file": "2026-week11.md"
