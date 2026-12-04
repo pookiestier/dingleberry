@@ -1,0 +1,122 @@
+{
+  "_howto": "Add an entry: run scripts/add_changelog.py --title '...' --summary '...' [--link path] [--date YYYY-MM-DD]. The script prepends the entry (newest first). Date is a calendar date in America/Chicago. The first entry's title is used on the home page 'Latest update' line. Then run scripts/publish.sh. Also add a matching note to Lucas's private Page, 'Dingleberry site log'.",
+  "entries": [
+    {
+      "date": "2026-12-04",
+      "title": "Playoff status markers",
+      "summary": "Standings, matchups, power rankings, team pages, and the schedule now show when a team has locked a specific seed, a bye, or a playoff spot, or has been eliminated. Markers only appear when that result is locked no matter how the remaining games finish. A week does not count toward a clinch until every game that week is final.",
+      "link": "index.html"
+    },
+    {
+      "date": "2026-12-04",
+      "title": "Week 12 recap correction",
+      "summary": "The Week 12 recap was updated. Young Brown Chubb has not locked a playoff spot: a Week 14 points-for tiebreaker among four 7-6-1 teams could still leave them out. ffrey is listed as locking the 1-seed, not only the bye.",
+      "link": "power.html?recap=2026-12#recap"
+    },
+    {
+      "date": "2026-12-04",
+      "title": "What's New page",
+      "summary": "Site updates are collected on this page, with a link in the footer on every page and a short latest-update line on the home page. There is no new menu tab."
+    },
+    {
+      "date": "2026-12-01",
+      "title": "Week 12 recap: The Tank Hits 230",
+      "summary": "The Week 12 recap is up.",
+      "link": "power.html?recap=2026-12#recap"
+    },
+    {
+      "date": "2026-11-24",
+      "title": "Week 11 recap: ffrey Locks Up the Bye",
+      "summary": "The Week 11 recap is up, including a Rivalry Week section with the named head-to-head matchups.",
+      "link": "power.html?recap=2026-11#recap"
+    },
+    {
+      "date": "2026-11-17",
+      "title": "Week 10 recap: Records Fall at Both Ends",
+      "summary": "The Week 10 recap is up.",
+      "link": "power.html?recap=2026-10#recap"
+    },
+    {
+      "date": "2026-11-10",
+      "title": "Week 9 recap: Pukaffrey Drops a 259 Bomb",
+      "summary": "The Week 9 recap is up.",
+      "link": "power.html?recap=2026-9#recap"
+    },
+    {
+      "date": "2026-11-03",
+      "title": "Week 8 recap: Pukaffrey Survives the Heavyweight Fight",
+      "summary": "The Week 8 recap is up.",
+      "link": "power.html?recap=2026-8#recap"
+    },
+    {
+      "date": "2026-10-30",
+      "title": "Bye and injury tags, Constitution check, and special weeks",
+      "summary": "Player lists now flag bye weeks and injuries. The Constitution page shows a check against the league's current Sleeper settings. The Live tag no longer sticks to a finished season. Special weeks (Rematch Week, Trade Deadline, and Rivalry Week) are limited to the 2026 season so they do not appear on older schedules."
+    },
+    {
+      "date": "2026-10-28",
+      "title": "Game of the Week highlight",
+      "summary": "The Game of the Week is highlighted on the home page and the schedule, and listed first in its week.",
+      "link": "index.html"
+    },
+    {
+      "date": "2026-10-28",
+      "title": "Playoffs countdown",
+      "summary": "The home page now shows a playoffs countdown next to the trade deadline chip.",
+      "link": "index.html"
+    },
+    {
+      "date": "2026-10-28",
+      "title": "Live matchup status, recent moves, and Add to Home Screen",
+      "summary": "Each matchup now shows Upcoming, Live, or Final. Between weeks, the home page shows last week's results and the week ahead. Recent moves cover the last 14 days and note how many teams claimed the same player on waivers. The History page fits better on phones, and the site can be added to the home screen."
+    },
+    {
+      "date": "2026-10-28",
+      "title": "Week 7 recap, shorter format",
+      "summary": "The Week 7 recap was tightened to the current shorter format.",
+      "link": "power.html?recap=2026-7#recap"
+    },
+    {
+      "date": "2026-10-27",
+      "title": "Week 7 recap: The Perfect Season Dies at the Hands of a Tanker",
+      "summary": "The Week 7 recap is up.",
+      "link": "power.html?recap=2026-7#recap"
+    },
+    {
+      "date": "2026-10-24",
+      "title": "Special weeks on the schedule",
+      "summary": "Rematch Week, the Trade Deadline, and Rivalry Week are now highlighted on the schedule and team pages.",
+      "link": "schedule.html"
+    },
+    {
+      "date": "2026-10-24",
+      "title": "Team Info and Schedule pages",
+      "summary": "Each team has a Team Info page, and the league has a full Schedule page. The old Teams and Team History links now open Team Info.",
+      "link": "team-info.html"
+    },
+    {
+      "date": "2026-10-24",
+      "title": "About page",
+      "summary": "The About page covers who the league is, what it plays for, and the league lore, including the ring tradition.",
+      "link": "about.html"
+    },
+    {
+      "date": "2026-10-24",
+      "title": "Playoff brackets and record book",
+      "summary": "The History page now includes playoff brackets and a record book panel.",
+      "link": "history.html"
+    },
+    {
+      "date": "2026-10-24",
+      "title": "Week 6 recap and recap archive",
+      "summary": "Commissioner's weekly recaps live on the Power Rankings page, with an archive to read past weeks. The first recap is Week 6: The Drake Maye Rescue Mission Has Officially Left the Launchpad.",
+      "link": "power.html?recap=2026-6#recap"
+    },
+    {
+      "date": "2026-10-24",
+      "title": "Site launch",
+      "summary": "The Dingleberry League site went live, with standings, scores, recent moves, power rankings, the Constitution, and dynasty draft picks, all drawn from Sleeper. The home headline is SHIT BERRY PATCH.",
+      "link": "index.html"
+    }
+  ]
+}

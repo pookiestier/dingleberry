@@ -1,5 +1,18 @@
 /* Home page: hero stats, standings, matchups (per-matchup Upcoming / Live / Final), recent moves */
+function renderLatestUpdate(data) {
+  const el = $("#latest-update");
+  if (!el) return;
+  const entries = data.entries || [];
+  if (!entries.length) return;
+  const first = entries[0];
+  const [y, m, d] = first.date.split("-").map(Number);
+  const date = new Date(y, m - 1, d).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+  el.innerHTML = `Latest update: ${esc(date)} — ${esc(first.title)} · <a href="changelog.html">What's new</a>`;
+  el.hidden = false;
+}
+
 boot(async () => {
+  const latestP = local("data/changelog.json").then(renderLatestUpdate).catch(() => {});
   const { league, state, teams, standings } = await loadLeague();
   await loadPlayoffStatus(league, state);
   const week = currentWeek(state, league), inSeason = inLeagueSeason(state, league);
@@ -135,4 +148,5 @@ boot(async () => {
     return `<div class="tx"><span class="tx-type ${t.type}">${t.type.replace("_", " ")}</span><div style="flex:1;min-width:0">${body}</div><span class="muted small">${when(ts(t))}</span></div>`;
   }).join("") : `<p class="muted">No moves in the last 14 days. Quiet in the patch.</p>`;
   $("#updated").textContent = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  await latestP;
 });

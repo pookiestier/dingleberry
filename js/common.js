@@ -503,7 +503,7 @@ function renderChrome() {
   const footer = document.createElement("footer");
   footer.innerHTML = `<div class="inner">
     <span>Dingleberry League · Commissioner: Lucas R (@rudedog12)</span>
-    <span>Live data from the <a href="https://docs.sleeper.com/" target="_blank" rel="noopener">Sleeper API</a> · Updated <span id="updated">just now</span></span>
+    <span><a href="changelog.html">What's new</a> · Live data from the <a href="https://docs.sleeper.com/" target="_blank" rel="noopener">Sleeper API</a> · Updated <span id="updated">just now</span></span>
   </div>`;
   document.body.append(footer);
 }

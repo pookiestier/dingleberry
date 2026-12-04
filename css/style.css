@@ -700,6 +700,18 @@ tr.sp-rematch td:first-child { color: var(--sp-rematch); } tr.sp-deadline td:fir
 footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 12.5px; }
 footer .inner { max-width: 1180px; margin: 0 auto; padding: 18px 20px; display: flex; gap: 12px; flex-wrap: wrap; justify-content: space-between; }
 
+/* ---------- What's New / latest update ---------- */
+.latest-update { margin: 10px 0 0; font-size: 13px; color: var(--muted); line-height: 1.45; }
+.wn-day { margin: 0 0 28px; }
+.wn-date {
+  font: 22px/1 var(--display); letter-spacing: 1px; color: var(--accent);
+  margin: 0 0 12px;
+}
+.wn-entry { margin: 0 0 12px; }
+.wn-entry h3 { font: 22px/1.15 var(--display); letter-spacing: .6px; margin: 0 0 8px; }
+.wn-entry p { margin: 0; }
+.wn-more { margin-top: 8px; font-size: 13px; font-weight: 600; }
+
 /* ---------- Home hero (logo + headline) ---------- */
 .home-hero {
   position: relative; display: flex; align-items: center; gap: 28px;
