@@ -44,11 +44,13 @@ function avatarUrl(avatarId) {
 
 /* A small "avatar + team name + owner" chip used everywhere */
 /* link: true links the team name to its Team Info page */
-function teamChip(t, { lg = false, sub, link = false } = {}) {
-  const name = link ? `<a class="tlink" href="team-info.html?team=${t.rosterId}">${esc(t.teamName)}</a>` : esc(t.teamName);
+function teamChip(t, { lg = false, sub, link = false, playoff = false } = {}) {
+  let name = link ? `<a class="tlink" href="team-info.html?team=${t.rosterId}">${esc(t.teamName)}</a>` : esc(t.teamName);
+  const badge = playoff ? playoffBadge(t.rosterId) : "";
+  if (badge && !link) name = `<span class="tn">${name}</span>`;
   return `<div class="team">
     <img class="avatar ${lg ? "lg" : ""}" src="${avatarUrl(t.avatar)}" alt="" loading="lazy">
-    <div class="team-names"><span class="team-name">${name}</span>
+    <div class="team-names"><span class="team-name">${name}${badge}</span>
     <span class="owner">${sub ?? "@" + esc(t.owner)}</span></div></div>`;
 }
 
@@ -239,6 +241,220 @@ function pairUp(rows) {
   for (const r of rows || []) if (r.matchup_id != null) (by[r.matchup_id] ||= []).push(r);
   return Object.values(by).filter((p) => p.length === 2);
 }
+/* ---------- Playoff clinch / elimination markers ----------
+   Computed in the browser from the same live Sleeper matchups the standings use (no auto-refresh).
+   A marker is shown only when the result is guaranteed from wins, losses and ties alone: a tie on
+   record is treated as still open, because points-for is not used as a tiebreak here. Remaining
+   games may end in a win, loss or tie. In-progress weeks are ignored until every starter's NFL
+   game is complete (partial scores are not treated as final).
+   Markers, most specific first: #N = clinched seed N, BYE = clinched a first-round bye (but not a
+   specific seed), IN = clinched a playoff spot, OUT = eliminated. Teams still in the race get no marker. */
+let _poPending = null; /* shared in-flight compute */
+let _poReady = null;   /* { season, week, byId: Map(rosterId -> { kind, label, title }) } */
+
+function playoffBadge(rid, { season } = {}) {
+  if (!_poReady) return "";
+  if (season != null && String(season) !== String(_poReady.season)) return "";
+  const m = _poReady.byId.get(+rid);
+  return m ? `<span class="po-tag po-${esc(m.kind)}" title="${esc(m.title)}">${esc(m.label)}</span>` : "";
+}
+function playoffLegend() {
+  return `<p class="note po-legend"><span class="po-legs">
+    <span class="po-leg"><span class="po-tag po-seed">#1</span> clinched this seed</span>
+    <span class="po-leg"><span class="po-tag po-bye">BYE</span> clinched a first-round bye</span>
+    <span class="po-leg"><span class="po-tag po-in">IN</span> clinched playoffs</span>
+    <span class="po-leg"><span class="po-tag po-out">OUT</span> eliminated</span>
+  </span>
+  <span class="po-leg-note">A marker appears only when the result is guaranteed no matter how the remaining regular-season games go. A tie on record stays open (points for is not used).</span></p>`;
+}
+async function loadPlayoffStatus(league, state) {
+  if (_poReady && _poReady.season === league.season) return _poReady;
+  if (!_poPending) _poPending = _computePlayoffStatus(league, state);
+  try {
+    _poReady = await _poPending;
+    return _poReady;
+  } catch (e) {
+    console.error(e);
+    _poPending = null;
+    return { season: league.season, week: 0, byId: new Map() };
+  }
+}
+
+function _poCombinations(arr, k) {
+  const out = [];
+  const rec = (start, acc) => {
+    if (acc.length === k) { out.push(acc.slice()); return; }
+    for (let i = start; i <= arr.length - (k - acc.length); i++) { acc.push(arr[i]); rec(i + 1, acc); acc.pop(); }
+  };
+  rec(0, []);
+  return out;
+}
+function _poMaxFlow(edges, s, t) {
+  const cap = new Map(), adj = new Map();
+  const key = (u, v) => u + "\0" + v;
+  const addAdj = (u, v) => { if (!adj.has(u)) adj.set(u, new Set()); adj.get(u).add(v); };
+  for (const [u, v, c] of edges) {
+    cap.set(key(u, v), (cap.get(key(u, v)) || 0) + c);
+    addAdj(u, v); addAdj(v, u);
+  }
+  const get = (u, v) => cap.get(key(u, v)) || 0;
+  const set = (u, v, x) => cap.set(key(u, v), x);
+  let f = 0;
+  for (;;) {
+    const par = new Map([[s, null]]);
+    const q = [s];
+    for (let i = 0; i < q.length && !par.has(t); i++) {
+      const u = q[i];
+      for (const v of adj.get(u) || []) if (!par.has(v) && get(u, v) > 0) { par.set(v, u); q.push(v); }
+    }
+    if (!par.has(t)) return f;
+    let b = Infinity, v = t;
+    while (par.get(v) != null) { b = Math.min(b, get(par.get(v), v)); v = par.get(v); }
+    v = t;
+    while (par.get(v) != null) {
+      const u = par.get(v);
+      set(u, v, get(u, v) - b);
+      set(v, u, get(v, u) + b);
+      v = u;
+    }
+    f += b;
+  }
+}
+/* Can every team i in T gain at least need[i] more points (win = 2, tie = 1)? */
+function _poCanReach(games, T, need) {
+  const E = []; let tot = 0;
+  for (const i of T) {
+    const req = need[i];
+    if (req <= 0) continue;
+    E.push(["t" + i, "k", req]); tot += req;
+  }
+  games.forEach(([a, b], g) => {
+    if (!T.has(a) && !T.has(b)) return;
+    E.push(["s", "g" + g, 2]);
+    for (const x of [a, b]) if (T.has(x)) E.push(["g" + g, "t" + x, 2]);
+  });
+  return _poMaxFlow(E, "s", "k") >= tot;
+}
+/* Can every team in Sset be held to at most cap[i] more points? Games against outsiders can be dumped. */
+function _poCanHold(games, Sset, cap) {
+  if ([...Sset].some((i) => cap[i] < 0)) return false;
+  const inner = games.filter(([a, b]) => Sset.has(a) && Sset.has(b));
+  const E = [];
+  inner.forEach(([a, b], g) => { E.push(["s", "g" + g, 2]); E.push(["g" + g, "t" + a, 2]); E.push(["g" + g, "t" + b, 2]); });
+  for (const i of Sset) E.push(["t" + i, "k", cap[i]]);
+  return _poMaxFlow(E, "s", "k") >= 2 * inner.length;
+}
+function _poStatusFor(pts, games, teams, N) {
+  const cl = {}, el = {};
+  for (const t of teams) {
+    const others = teams.filter((o) => o !== t);
+    let b = { ...pts }, rest = [];
+    for (const [a, c] of games) {
+      if (a === t) b[c] += 2;
+      else if (c === t) b[a] += 2;
+      else rest.push([a, c]);
+    }
+    cl[t] = !_poCombinations(others, N).some((T) => _poCanReach(rest, new Set(T), Object.fromEntries(T.map((i) => [i, b[t] - b[i]]))));
+    b = { ...pts }; rest = [];
+    for (const [a, c] of games) {
+      if (a === t || c === t) b[t] += 2;
+      else rest.push([a, c]);
+    }
+    const k = others.length - (N - 1);
+    el[t] = !_poCombinations(others, k).some((S) => _poCanHold(rest, new Set(S), Object.fromEntries(S.map((i) => [i, b[t] - b[i]]))));
+  }
+  return [cl, el];
+}
+
+async function _computePlayoffStatus(league, state) {
+  const season = league.season;
+  const pws = league.settings.playoff_week_start || 15;
+  const nPo = league.settings.playoff_teams || 6;
+  const nBye = 2;
+  const reg = pws - 1;
+  const byId = new Map();
+  const empty = { season, week: 0, byId };
+  if (seasonPhase(state, league) === "pre") return empty;
+
+  const cur = currentWeek(state, league);
+  const scored = Math.max(lastCompletedWeek(state, league), league.settings.last_scored_leg || 0);
+  const weeks = await loadMatchups(reg);
+
+  /* For the current week, only count a game as final once every starter's NFL game is complete. */
+  let curFinal = null;
+  if (cur >= 1 && cur <= reg && scored < cur) {
+    try {
+      const [players, games] = await Promise.all([loadPlayers(), loadNflWeek(season, cur)]);
+      curFinal = new Map();
+      for (const [a, b] of pairUp(weeks[cur])) {
+        const done = matchupStatus(a, b, cur, cur, players, games).status === "final";
+        curFinal.set(a.roster_id + "-" + b.roster_id, done);
+        curFinal.set(b.roster_id + "-" + a.roster_id, done);
+      }
+    } catch (_) { /* leave the current week as remaining */ }
+  }
+
+  const pts = {}, rec = {}, pf = {};
+  const remaining = [];
+  let lastFinal = 0;
+  const isFinal = (w, a, b) => w < cur || w <= scored || !!(curFinal && curFinal.get(a + "-" + b));
+  for (let w = 1; w <= reg; w++) {
+    for (const [a, b] of pairUp(weeks[w] || [])) {
+      const ra = a.roster_id, rb = b.roster_id;
+      for (const id of [ra, rb]) {
+        if (pts[id] == null) { pts[id] = 0; rec[id] = [0, 0, 0]; pf[id] = 0; }
+      }
+      if (isFinal(w, ra, rb)) {
+        const pa = a.points || 0, pb = b.points || 0;
+        pf[ra] += pa; pf[rb] += pb;
+        if (pa > pb) { pts[ra] += 2; rec[ra][0]++; rec[rb][1]++; }
+        else if (pb > pa) { pts[rb] += 2; rec[rb][0]++; rec[ra][1]++; }
+        else { pts[ra] += 1; pts[rb] += 1; rec[ra][2]++; rec[rb][2]++; }
+        lastFinal = Math.max(lastFinal, w);
+      } else {
+        remaining.push([ra, rb]);
+      }
+    }
+  }
+  const teams = Object.keys(pts).map(Number);
+  const mark = (id, kind, label, title) => { byId.set(id, { kind, label, title }); };
+
+  if (!teams.length) return empty;
+  if (!remaining.length) {
+    /* Regular season is over: official seeds use win % then points for. */
+    const wp = (t) => { const g = rec[t][0] + rec[t][1] + rec[t][2]; return g ? (rec[t][0] + rec[t][2] / 2) / g : 0; };
+    const order = [...teams].sort((a, b) => wp(b) - wp(a) || pf[b] - pf[a]);
+    order.forEach((t, i) => {
+      const seed = i + 1;
+      if (seed <= nPo) {
+        const bye = seed <= nBye ? " (and a first-round bye)" : "";
+        mark(t, "seed", "#" + seed, `Clinched the ${ord(seed)} seed${bye}`);
+      } else mark(t, "out", "OUT", "Eliminated from the playoffs");
+    });
+    return { season, week: lastFinal, byId };
+  }
+
+  const cl = {}, el = {};
+  for (let N = 1; N <= nPo; N++) {
+    const [c, e] = _poStatusFor(pts, remaining, teams, N);
+    cl[N] = c; el[N] = e;
+  }
+  for (const t of teams) {
+    let seed = null;
+    for (let N = 1; N <= nPo; N++) {
+      if (cl[N][t] && (N === 1 || el[N - 1][t])) { seed = N; break; }
+    }
+    if (el[nPo][t]) mark(t, "out", "OUT", "Eliminated from the playoffs");
+    else if (seed) {
+      const bye = seed <= nBye ? " (and a first-round bye)" : "";
+      mark(t, "seed", "#" + seed, `Clinched the ${ord(seed)} seed${bye}`);
+    } else if (cl[nBye][t]) mark(t, "bye", "BYE", "Clinched a first-round bye");
+    else if (cl[nPo][t]) mark(t, "in", "IN", "Clinched a playoff spot");
+  }
+  return { season, week: lastFinal, byId };
+}
+
+
 
 let _players = null;
 async function loadPlayers() {

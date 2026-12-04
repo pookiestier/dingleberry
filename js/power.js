@@ -40,7 +40,7 @@ boot(async () => {
   const { league, state, teams } = await loadLeague();
   const done = lastCompletedWeek(state, league);
   if (!done) { $("#power").innerHTML = `<p class="muted">Rankings appear once Week 1 is complete.</p>`; return; }
-  const m = await loadMatchups(done);
+  const [m] = await Promise.all([loadMatchups(done), loadPlayoffStatus(league, state)]);
   const weeks = Object.keys(m).sort((a, b) => a - b).map((w) => m[w]);
   const ids = [...teams.keys()];
   const now = computePower(ids, weeks);
@@ -56,14 +56,14 @@ boot(async () => {
       const move = !prev ? "" : mv > 0 ? `<div class="pr-move up">▲ ${mv}</div>` : mv < 0 ? `<div class="pr-move down">▼ ${-mv}</div>` : `<div class="pr-move same">–</div>`;
       return `<div class="pr-row ${t.isMe ? "me" : ""}">
         <div><div class="pr-rank">${i + 1}</div>${move}</div>
-        <div>${teamChip(t, { link: true })}</div>
+        <div>${teamChip(t, { link: true, playoff: true })}</div>
         <div class="num"><b>${recordStr(x.w, x.l, x.t)}</b></div>
         <div class="num">${recordStr(x.apW, x.apL, x.apT)}<div class="muted small">${pct(x.apPct)}</div></div>
         <div class="num hide-sm">${fmt(x.pf, 1)}</div>
         <div class="num hide-sm">${fmt(x.last3, 1)}</div>
         <div class="hide-sm"><div class="bar"><i style="width:${(x.power / top) * 100}%"></i></div><div class="muted small" style="margin-top:4px">${x.power.toFixed(1)}</div></div>
       </div>`;
-    }).join("");
+    }).join("") + playoffLegend();
   $("#pr-method").innerHTML = `<b>How it works:</b> Power score = 40% all-play win % (your score vs. all 9 other teams each week) + 30% actual win % + 30% points-for index (your PF ÷ the league's best PF). Arrows compare with last week's ranking. Records here are recalculated from weekly matchup scores.`;
   $("#updated").textContent = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
 });

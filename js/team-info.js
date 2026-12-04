@@ -7,6 +7,7 @@ const POS_ORDER = ["QB", "RB", "WR", "TE", "K", "DL", "LB", "DB"];
 
 boot(async () => {
   const [ctx, sched, players] = await Promise.all([loadLeagueHistory(), loadSchedules(), loadPlayers()]);
+  await loadPlayoffStatus(ctx.league, ctx.state);
   const { teams, seasons, scores } = ctx;
   const list = [...teams.values()].sort((a, b) => a.teamName.localeCompare(b.teamName, undefined, { sensitivity: "base" }));
   const sel = $("#team-pick");
@@ -90,7 +91,7 @@ boot(async () => {
         : `<span class="${res === "W" ? "" : "muted"}"><b>${fmt(mp)}</b></span><span class="muted">–${fmt(op)}</span>${g.status === "live" ? ' <span class="pill live">Live</span>' : ""}`;
       rowsOut.push(`<tr class="${g.label ? (g.kind === "tb" ? "sched-tb" : "sched-po") : ""} ${spCls}"><td class="num">${g.wk}</td>
         <td>${tag ? `<div class="sched-tags">${tag}</div>` : ""}<div class="sched-opp"><img class="avatar" src="${avatarUrl(S.owners[o]?.avatar)}" alt="" loading="lazy"><div class="team-names">
-          <span class="team-name"><span class="muted small">vs</span> <a class="tlink" href="${schTeamHref(o)}">${esc(schName(S, o))}</a></span><span class="owner">@${esc(S.owners[o]?.name || "?")}</span>${extra}</div></div></td>
+          <span class="team-name"><span class="muted small">vs</span> <a class="tlink" href="${schTeamHref(o)}">${esc(schName(S, o))}</a>${playoffBadge(o, { season: S.season })}</span><span class="owner">@${esc(S.owners[o]?.name || "?")}</span>${extra}</div></div></td>
         <td class="num sched-score">${score}</td>
         <td class="num">${res ? `<span class="res ${res}">${res}</span>` : ""}</td></tr>`);
     }
@@ -144,7 +145,7 @@ boot(async () => {
 
     $("#th-header").innerHTML = `<div class="th-header">
       <img class="avatar xl" src="${avatarUrl(t.avatar)}" alt="">
-      <div class="th-title"><h2>${esc(t.teamName)}</h2>
+      <div class="th-title"><div class="th-name"><h2>${esc(t.teamName)}</h2>${playoffBadge(t.rosterId, { season: ctx.league.season })}</div>
         <div class="th-meta">@${esc(t.owner)} · Franchise slot #${rid} · ${rows.length} seasons</div>
         <div class="th-meta" style="margin-top:4px">${lineage.length > 1 ? `Managers: ${lineage.map((l) => `<b>${esc(l.name)}</b> ${span(l)}`).join(" → ")}` : `Managed by <b>${esc(t.owner)}</b> since ${lineage[0].from.season}`}</div></div>
       <div class="th-banners">${titles.map((x) => `<span class="th-banner">🏆 ${x.s.season}</span>`).join("")}${runners.map((x) => `<span class="th-banner" style="color:var(--silver)">🥈 ${x.s.season}</span>`).join("")}</div>
@@ -184,7 +185,7 @@ boot(async () => {
     $("#th-h2h").innerHTML = `<table><thead><tr><th>Opponent</th><th class="num hide-xs">Reg. season</th><th class="num hide-xs">Playoffs</th><th class="num">Overall</th><th class="num hide-xs">Avg score</th><th class="hide-xs">Last meeting</th></tr></thead><tbody>
       ${h2h.map((h) => {
         const ow = h.rw + h.pw, ol = h.rl + h.pl, share = h.n ? h.w / h.n : 0;
-        return `<tr class="${h.o.isMe ? "me" : ""}"><td>${teamChip(h.o, { link: true, sub: "@" + esc(h.o.owner) + (h.prior.length ? ` · was ${h.prior.map(esc).join(", ")}` : "") })}</td>
+        return `<tr class="${h.o.isMe ? "me" : ""}"><td>${teamChip(h.o, { link: true, playoff: true, sub: "@" + esc(h.o.owner) + (h.prior.length ? ` · was ${h.prior.map(esc).join(", ")}` : "") })}</td>
         <td class="num hide-xs">${recordStr(h.rw, h.rl, h.rt)}</td><td class="num hide-xs">${h.pw + h.pl ? `${h.pw}-${h.pl}` : '<span class="muted">–</span>'}</td>
         <td class="num"><b>${recordStr(ow, ol, h.rt)}</b><span class="h2h-bar" title="${pct(share)}"><i style="width:${(share * 100).toFixed(0)}%"></i></span><div class="muted small show-xs">Reg ${recordStr(h.rw, h.rl, h.rt)}${h.pw + h.pl ? ` · PO ${h.pw}-${h.pl}` : ""}</div></td>
         <td class="num hide-xs">${h.n ? `${fmt(h.pf / h.n, 1)}–${fmt(h.pa / h.n, 1)}` : "–"}</td>

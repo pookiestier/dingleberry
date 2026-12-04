@@ -154,8 +154,25 @@ tr.me td { background: rgba(var(--accent-rgb),.07); }
 .avatar.lg { width: 56px; height: 56px; }
 .team-names { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
 .team-name { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.team-name:has(.po-tag) { display: flex; align-items: center; overflow: visible; }
+.team-name:has(.po-tag) > a,
+.team-name:has(.po-tag) > .tn { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .roster-card .team-name { white-space: normal; }
 .owner { font-size: 12px; color: var(--muted); }
+
+/* Playoff clinch / elimination tags (next to team names; see playoffLegend) */
+.po-tag {
+  display: inline-block; flex: none; margin-left: 6px; padding: 0 5px; border-radius: 4px;
+  font: 800 9.5px/16px var(--body); letter-spacing: .06em; vertical-align: 1px; white-space: nowrap;
+}
+.po-tag.po-in { background: rgba(var(--accent-rgb), .18); color: var(--accent); border: 1px solid rgba(var(--accent-rgb), .45); }
+.po-tag.po-bye, .po-tag.po-seed { background: var(--gold); color: #1a1300; }
+.po-tag.po-out { background: transparent; color: var(--muted); border: 1px solid var(--line); }
+.po-legend { display: flex; flex-direction: column; gap: 6px; }
+.po-legs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
+.po-leg { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.po-legend .po-tag { margin-left: 0; }
+.po-leg-note { display: block; }
 
 /* ---------- Matchups ---------- */
 .matchups { display: grid; gap: 10px; }
@@ -405,8 +422,10 @@ a.tlink:hover { color: var(--accent); text-decoration: underline; text-underline
 .th-header { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
 .th-header .avatar.xl { width: 84px; height: 84px; border-radius: 50%; border: 2px solid rgba(var(--accent-rgb), .6); flex: none; object-fit: cover; }
 .th-header .th-title { min-width: 0; flex: 1; }
-.th-header h2 { font: 44px/1 var(--display); letter-spacing: 1px; margin: 0 0 4px; display: block;
+.th-header .th-name { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0 0 4px; }
+.th-header h2 { font: 44px/1 var(--display); letter-spacing: 1px; margin: 0; display: block;
   background: var(--hl-grad); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.th-header .po-tag { font-size: 11px; line-height: 20px; padding: 0 8px; margin-left: 0; }
 .th-header .th-meta { color: var(--muted); font-size: 13.5px; }
 .th-header .th-meta b { color: var(--text); }
 .th-banners { display: flex; gap: 6px; flex-wrap: wrap; margin-left: auto; }

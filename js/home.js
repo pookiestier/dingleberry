@@ -1,6 +1,7 @@
 /* Home page: hero stats, standings, matchups (per-matchup Upcoming / Live / Final), recent moves */
 boot(async () => {
   const { league, state, teams, standings } = await loadLeague();
+  await loadPlayoffStatus(league, state);
   const week = currentWeek(state, league), inSeason = inLeagueSeason(state, league);
   $("#week-no").textContent = week;
   const playoffTeams = league.settings.playoff_teams || 6;
@@ -10,11 +11,11 @@ boot(async () => {
     <thead><tr><th></th><th>Team</th><th class="num">W-L</th><th class="num">PF</th><th class="num hide-xs">PA</th></tr></thead>
     <tbody>${standings.map((t, i) => `
       <tr class="${i === playoffTeams - 1 ? "playoff-line" : ""} ${t.isMe ? "me" : ""}">
-        <td class="rank">${i + 1}</td><td>${teamChip(t, { link: true })}</td>
+        <td class="rank">${i + 1}</td><td>${teamChip(t, { link: true, playoff: true })}</td>
         <td class="num"><b>${recordStr(t.wins, t.losses, t.ties)}</b></td>
         <td class="num">${fmt(t.pf)}</td><td class="num hide-xs muted">${fmt(t.pa)}</td></tr>`).join("")}
     </tbody></table>
-    <p class="note">Dashed line = playoff cut (top ${playoffTeams}). Tiebreak: points for.</p>`;
+    <p class="note">Dashed line = playoff cut (top ${playoffTeams}). Tiebreak: points for.</p>${playoffLegend()}`;
 
   /* ---- Matchups: per-matchup Upcoming / Live / Final from the NFL game feed ---- */
   const [players, wkRows, games, prevRows, gotw] = await Promise.all([
@@ -34,7 +35,7 @@ boot(async () => {
       const t = teams.get(r.roster_id), p = r.points || 0, op = o.points || 0;
       const lead = g.status !== "upcoming" && p > op;
       const sub = g.status === "live" && g.left ? `<span class="m-left">${left(g.left[r.roster_id])}</span>` : "";
-      return `<div class="mrow ${lead ? "lead" : ""}">${teamChip(t, { sub: recordStr(t.wins, t.losses, t.ties) })}<span class="mscore">${g.status === "upcoming" ? '<span class="score muted">–</span>' : `<span class="score">${fmt(p)}</span>`}${sub}</span></div>`;
+      return `<div class="mrow ${lead ? "lead" : ""}">${teamChip(t, { sub: recordStr(t.wins, t.losses, t.ties), playoff: true })}<span class="mscore">${g.status === "upcoming" ? '<span class="score muted">–</span>' : `<span class="score">${fmt(p)}</span>`}${sub}</span></div>`;
     };
     const pk = g.gotw, top = pk || showPill;
     const badge = pk ? `<a class="gotw-badge" href="${gotwHref(pk)}" title="${g.status === "final" ? "Reviewed" : "Picked"} in the weekly recap">⭐ Game of the Week</a>` : "";

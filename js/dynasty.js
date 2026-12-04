@@ -7,12 +7,13 @@ const FC_URL = "https://api.fantasycalc.com/values/current?isDynasty=true&numQbs
 const RD = ["1st", "2nd", "3rd", "4th"];
 
 boot(async () => {
-  const [{ league, teams, standings }, traded, drafts, players] = await Promise.all([
+  const [{ league, state, teams, standings }, traded, drafts, players] = await Promise.all([
     loadLeague(),
     sleeper(`/league/${LEAGUE_ID}/traded_picks`),
     sleeper(`/league/${LEAGUE_ID}/drafts`),
     loadPlayers(),
   ]);
+  await loadPlayoffStatus(league, state);
   const rounds = league.settings.draft_rounds || 4;
   const base = +league.season + (league.status === "pre_draft" ? 0 : 1);
   const tradedSeasons = traded.map((t) => +t.season);
@@ -33,7 +34,7 @@ boot(async () => {
     ${order.map((rid, i) => {
       const t = teams.get(rid), o1 = owner[s0][1][rid], o2 = owner[s0][2][rid];
       return `<tr class="${i === 3 ? "playoff-line" : ""}"><td class="rank">1.${String(i + 1).padStart(2, "0")}</td>
-        <td>${teamChip(t, { sub: `${ord(seeds.indexOf(rid) + 1)} seed · ${recordStr(t.wins, t.losses, t.ties)}` })}</td>
+        <td>${teamChip(t, { playoff: true, sub: `${ord(seeds.indexOf(rid) + 1)} seed · ${recordStr(t.wins, t.losses, t.ties)}` })}</td>
         <td>${o1 !== rid ? `<b class="add">${short(o1)}</b> <span class="muted small">via trade</span>` : `<span class="muted">own</span>`}</td>
         <td class="num hide-xs">${o2 !== rid ? `<b class="add">${short(o2)}</b>` : `<span class="muted">own</span>`}</td></tr>`;
     }).join("")}</tbody></table>`;
@@ -46,7 +47,7 @@ boot(async () => {
     return chips.join("") || `<span class="muted small">none</span>`;
   };
   $("#picks").innerHTML = `<table class="picks-table"><thead><tr><th>Team</th>${seasons.map((s) => `<th>${s} picks</th><th class="num">#</th>`).join("")}</tr></thead><tbody>
-    ${standings.map((t) => `<tr class="${t.isMe ? "me" : ""}"><td>${teamChip(t)}</td>${seasons.map((s) => {
+    ${standings.map((t) => `<tr class="${t.isMe ? "me" : ""}"><td>${teamChip(t, { playoff: true })}</td>${seasons.map((s) => {
       const n = Object.values(owner[s]).reduce((a, r) => a + Object.values(r).filter((x) => x === t.rosterId).length, 0);
       return `<td class="holds" data-label="${s} · ${n} pick${n === 1 ? "" : "s"}" style="white-space:normal">${holdings(t.rosterId, s)}</td><td class="num cnt"><b>${n}</b></td>`;
     }).join("")}</tr>`).join("")}</tbody></table>`;

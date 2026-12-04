@@ -1,7 +1,8 @@
 /* League Schedule: one week's matchups as scorecards, plus the whole season at a glance.
    Data from js/schedule-data.js (live Sleeper for the current season, history.json for 2022–2025). */
 boot(async () => {
-  const [{ seasons, currentWeek, state }, gotw] = await Promise.all([loadSchedules(), loadGotw()]);
+  const [{ seasons, currentWeek, state, league }, gotw] = await Promise.all([loadSchedules(), loadGotw()]);
+  await loadPlayoffStatus(league, state);
   const ss = $("#sch-season"), ws = $("#sch-week");
   ss.innerHTML = seasons.map((x) => `<option value="${x.season}">${x.season}${seasonOptSuffix(x)}</option>`).join("");
   const q = new URLSearchParams(location.search);
@@ -29,7 +30,7 @@ boot(async () => {
     const win = g.winner === rid, lose = g.status === "final" && !g.tie && !win;
     return `<div class="sc-side ${win ? "win" : ""} ${lose ? "lose" : ""}">
       <img class="avatar" src="${avatarUrl(o.avatar)}" alt="" loading="lazy">
-      <div class="team-names"><span class="team-name"><a class="tlink" href="${schTeamHref(rid)}">${esc(schName(S, rid))}</a></span><span class="owner">@${esc(o.name || "?")}</span></div>
+      <div class="team-names"><span class="team-name"><a class="tlink" href="${schTeamHref(rid)}">${esc(schName(S, rid))}</a>${playoffBadge(rid, { season: S.season })}</span><span class="owner">@${esc(o.name || "?")}</span></div>
       <div class="sc-pts">${g.status === "upcoming" ? "–" : fmt(pts)}${win ? ' <span class="res W">W</span>' : ""}${g.status === "live" && g.left ? `<span class="m-left">${schLeft(g.left[rid])}</span>` : ""}</div></div>`;
   }
 
@@ -74,7 +75,7 @@ boot(async () => {
     const isG = (g) => !!gotw(S.season, g.wk, g.a, g.b);
     let html = [...w.games.filter(isG), ...w.games.filter((g) => !isG(g))].map(card).join("");
     if (w.byes.length) html += `<div class="card sc-card sc-bye"><div class="sc-top"><span class="sched-tag po">Round 1 byes</span></div>
-      ${w.byes.map((rid) => `<div class="sc-side"><img class="avatar" src="${avatarUrl(S.owners[rid]?.avatar)}" alt="" loading="lazy"><div class="team-names"><span class="team-name"><a class="tlink" href="${schTeamHref(rid)}">${esc(schName(S, rid))}</a></span><span class="owner">@${esc(S.owners[rid]?.name || "?")}</span></div><div class="sc-pts muted small">Bye</div></div>`).join("")}
+      ${w.byes.map((rid) => `<div class="sc-side"><img class="avatar" src="${avatarUrl(S.owners[rid]?.avatar)}" alt="" loading="lazy"><div class="team-names"><span class="team-name"><a class="tlink" href="${schTeamHref(rid)}">${esc(schName(S, rid))}</a>${playoffBadge(rid, { season: S.season })}</span><span class="owner">@${esc(S.owners[rid]?.name || "?")}</span></div><div class="sc-pts muted small">Bye</div></div>`).join("")}
       <p class="muted small">Top-2 seeds skip round 1.</p></div>`;
     if (w.tbd) html = `<div class="card sc-tbd"><b>${esc(schRoundName(w))}</b><p class="muted">Playoffs run Weeks ${S.W}–${S.W + 2}: the top 6 make the playoffs (seeds 1–2 get a bye) and the bottom 4 play the Toilet Bowl. Matchups are set once Week ${S.W - 1} is final.</p></div>`;
     $("#sch-cards").innerHTML = html || '<div class="card muted">No games this week.</div>';
