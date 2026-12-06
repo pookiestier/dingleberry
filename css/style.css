@@ -77,10 +77,14 @@ img { max-width: 100%; }
   -webkit-text-fill-color: transparent;
 }
 .brand-tag { font-size: 11px; color: var(--muted); letter-spacing: .4px; margin-top: 3px; }
-.nav { display: flex; gap: 4px; margin-left: auto; flex-wrap: wrap; }
+.nav { display: flex; gap: 2px; margin-left: auto; flex-wrap: wrap; }
 .nav a {
-  color: var(--muted); padding: 7px 12px; border-radius: 999px;
-  font-weight: 600; font-size: 13.5px; white-space: nowrap;
+  color: var(--muted); padding: 7px 9px; border-radius: 999px;
+  font-weight: 600; font-size: 13px; white-space: nowrap;
+}
+@media (min-width: 1080px) {
+  .header-inner { flex-wrap: nowrap; gap: 12px; }
+  .nav { flex-wrap: nowrap; }
 }
 .nav a:hover { color: var(--text); background: var(--card); text-decoration: none; }
 .nav a.active { color: var(--accent-ink); background: var(--accent); }
@@ -711,6 +715,23 @@ footer .inner { max-width: 1180px; margin: 0 auto; padding: 18px 20px; display: 
 .wn-entry h3 { font: 22px/1.15 var(--display); letter-spacing: .6px; margin: 0 0 8px; }
 .wn-entry p { margin: 0; }
 .wn-more { margin-top: 8px; font-size: 13px; font-weight: 600; }
+
+/* ---------- Suggestion Box ---------- */
+.suggest-intro p { margin: 0 0 10px; }
+.suggest-intro p:last-child { margin-bottom: 0; }
+.suggest-open { margin-top: 12px; }
+.suggest-frame-wrap {
+  margin-top: 18px; width: 100%;
+  border: 1px solid var(--line); border-radius: var(--radius);
+  overflow: hidden; background: #fff;
+}
+.suggest-frame {
+  display: block; width: 100%; max-width: 100%;
+  height: 560px; min-height: 560px; border: 0; background: #fff;
+}
+@media (max-width: 640px) {
+  .suggest-frame { height: 780px; min-height: 780px; }
+}
 
 /* ---------- Home hero (logo + headline) ---------- */
 .home-hero {

@@ -483,6 +483,7 @@ const NAV = [
   ["rules.html", "Constitution"],
   ["dynasty.html", "Dynasty"],
   ["about.html", "About"],
+  ["suggestions.html", "Suggestion Box"],
 ];
 function renderChrome() {
   const here = location.pathname.split("/").pop() || "index.html";

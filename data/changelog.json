@@ -2,6 +2,12 @@
   "_howto": "Add an entry: run scripts/add_changelog.py --title '...' --summary '...' [--link path] [--date YYYY-MM-DD]. The script prepends the entry (newest first). Date is a calendar date in America/Chicago. The first entry's title is used on the home page 'Latest update' line. Then run scripts/publish.sh. Also add a matching note to Lucas's private Page, 'Dingleberry site log'.",
   "entries": [
     {
+      "date": "2026-12-06",
+      "title": "Anonymous suggestion box",
+      "summary": "There's a new Suggestion Box tab in the menu. Rule-change ideas or concerns can be sent anonymously \u2014 no names or emails are collected \u2014 and go to the commissioner.",
+      "link": "suggestions.html"
+    },
+    {
       "date": "2026-12-04",
       "title": "Playoff status markers",
       "summary": "Standings, matchups, power rankings, team pages, and the schedule now show when a team has locked a specific seed, a bye, or a playoff spot, or has been eliminated. Markers only appear when that result is locked no matter how the remaining games finish. A week does not count toward a clinch until every game that week is final.",
