@@ -3,6 +3,12 @@
   "recaps": [
     {
       "season": "2026",
+      "week": 13,
+      "title": "Nine Hundredths",
+      "file": "2026-week13.md"
+    },
+    {
+      "season": "2026",
       "week": 12,
       "title": "The Tank Hits 230",
       "file": "2026-week12.md"

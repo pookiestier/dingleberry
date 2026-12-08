@@ -2,6 +2,12 @@
   "_howto": "Add an entry: run scripts/add_changelog.py --title '...' --summary '...' [--link path] [--date YYYY-MM-DD]. The script prepends the entry (newest first). Date is a calendar date in America/Chicago. The first entry's title is used on the home page 'Latest update' line. Then run scripts/publish.sh. Also add a matching note to Lucas's private Page, 'Dingleberry site log'.",
   "entries": [
     {
+      "date": "2026-12-08",
+      "title": "Week 13 recap: Nine Hundredths",
+      "summary": "The Week 13 recap is up, covering CTE & Felonies' 0.09-point win, the playoff race, and what every bubble team needs in Week 14.",
+      "link": "power.html?recap=2026-13#recap"
+    },
+    {
       "date": "2026-12-06",
       "title": "Anonymous suggestion box",
       "summary": "There's a new Suggestion Box tab in the menu. Rule-change ideas or concerns can be sent anonymously \u2014 no names or emails are collected \u2014 and go to the commissioner.",
