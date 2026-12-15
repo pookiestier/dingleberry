@@ -846,3 +846,14 @@ footer .inner { max-width: 1180px; margin: 0 auto; padding: 18px 20px; display: 
   .stat .k { font-size: 10.5px; letter-spacing: .3px; }
   footer .inner { justify-content: center; text-align: center; }
 }
+
+/* ---------- Playoff bracket games: seed numbers, TBD slots, labels ---------- */
+.seed-no { font: 800 .8em/1 var(--body); color: var(--gold); margin-right: 5px; letter-spacing: .02em; white-space: nowrap; }
+.avatar.tbd-av { display: inline-flex; align-items: center; justify-content: center; font: 700 14px/1 var(--body); color: var(--muted); border-style: dashed; }
+.sc-side.tbd .team-name, .mrow.tbd .team-name { color: var(--muted); font-style: italic; font-weight: 600; white-space: normal; }
+.sc-side.tbd .avatar { width: 38px; height: 38px; }
+.matchup.bk .m-top { justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 0; }
+.matchup.bk .m-top .sched-tag { margin: 0; }
+.m-top-r { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; }
+.po-byes { margin: 8px 0 0; }
+.sg-n.tbd { color: var(--muted); font-style: italic; }

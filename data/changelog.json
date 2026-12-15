@@ -3,6 +3,12 @@
   "entries": [
     {
       "date": "2026-12-15",
+      "title": "Playoff bracket view",
+      "summary": "Playoff games now come from the bracket, with seeds next to every team and labels for Wild Card, Semifinal, Championship, 3rd and 5th Place Games, and the Toilet Bowl.",
+      "link": "schedule.html"
+    },
+    {
+      "date": "2026-12-15",
       "title": "Week 14 recap: The Bye Thief",
       "summary": "The Week 14 recap is up, covering CTE & Felonies taking the 2-seed bye, T-Time's Game of the Week win, the final playoff field and seeds, the final draft pick order, and the Week 15 wild card matchups.",
       "link": "power.html?recap=2026-14#recap"

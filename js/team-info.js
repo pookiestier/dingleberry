@@ -74,11 +74,12 @@ boot(async () => {
     for (const wk of S.weeks) {
       const g = wk.games.find((x) => x.a === rid || x.b === rid);
       if (!g) {
-        if (wk.byes.includes(rid)) rowsOut.push(`<tr class="sched-po"><td class="num">${wk.wk}</td><td colspan="3"><span class="sched-tag po">Playoffs</span> <b>Bye</b> <span class="muted small">· top-2 seed skips round 1</span></td></tr>`);
+        if (wk.byes.includes(rid)) rowsOut.push(`<tr class="sched-po"><td class="num">${wk.wk}</td><td colspan="3"><span class="sched-tag po">Playoffs</span> <b>Bye</b> <span class="muted small">· top-2 seed skips the Wild Card round</span></td></tr>`);
         else if (wk.tbd && wk.round === 1) rowsOut.push(`<tr class="sched-po"><td class="num">${wk.wk}–${wk.wk + 2}</td><td colspan="3" class="muted small"><span class="sched-tag po">Playoffs</span> Weeks ${wk.wk}–${wk.wk + 2}: top 6 make the playoffs, bottom 4 play the Toilet Bowl. Matchups are set after Week ${S.W - 1}.</td></tr>`);
         continue;
       }
       const me = g.a === rid, o = me ? g.b : g.a, mp = me ? g.ap : g.bp, op = me ? g.bp : g.ap;
+      const oSeed = me ? g.seedB : g.seedA, tbdTxt = me ? g.slotB : g.slotA; /* playoff bracket: opponent seed, or where a not-yet-decided opponent comes from */
       const res = g.status !== "final" ? "" : g.tie ? "T" : g.winner === rid ? "W" : "L";
       if (!g.label) { if (res === "W") w++; else if (res === "L") l++; else if (res === "T") tie++; else left++; }
       let tag = g.label ? `<span class="sched-tag ${g.kind === "tb" ? "tb" : "po"}">${esc(g.label)}</span>` : "";
@@ -90,8 +91,8 @@ boot(async () => {
       const score = g.status === "upcoming" ? '<span class="muted small">Upcoming</span>'
         : `<span class="${res === "W" ? "" : "muted"}"><b>${fmt(mp)}</b></span><span class="muted">–${fmt(op)}</span>${g.status === "live" ? ' <span class="pill live">Live</span>' : ""}`;
       rowsOut.push(`<tr class="${g.label ? (g.kind === "tb" ? "sched-tb" : "sched-po") : ""} ${spCls}"><td class="num">${g.wk}</td>
-        <td>${tag ? `<div class="sched-tags">${tag}</div>` : ""}<div class="sched-opp"><img class="avatar" src="${avatarUrl(S.owners[o]?.avatar)}" alt="" loading="lazy"><div class="team-names">
-          <span class="team-name"><span class="muted small">vs</span> <a class="tlink" href="${schTeamHref(o)}">${esc(schName(S, o))}</a>${playoffBadge(o, { season: S.season })}</span><span class="owner">@${esc(S.owners[o]?.name || "?")}</span>${extra}</div></div></td>
+        <td>${tag ? `<div class="sched-tags">${tag}</div>` : ""}<div class="sched-opp">${o == null ? '<span class="avatar tbd-av" aria-hidden="true">?</span>' : `<img class="avatar" src="${avatarUrl(S.owners[o]?.avatar)}" alt="" loading="lazy">`}<div class="team-names">
+          ${o == null ? `<span class="team-name"><span class="muted small">vs</span> <span class="muted">${esc(tbdTxt || "To be decided")}</span></span><span class="owner">TBD</span>` : `<span class="team-name"><span class="muted small">vs</span> ${pbSeedTag(oSeed)}<a class="tlink" href="${schTeamHref(o)}">${esc(schName(S, o))}</a>${oSeed != null ? "" : playoffBadge(o, { season: S.season })}</span><span class="owner">@${esc(S.owners[o]?.name || "?")}</span>`}${extra}</div></div></td>
         <td class="num sched-score">${score}</td>
         <td class="num">${res ? `<span class="res ${res}">${res}</span>` : ""}</td></tr>`);
     }

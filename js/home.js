@@ -39,8 +39,13 @@ boot(async () => {
     loadGotw(),
   ]);
   const curWk = inSeason ? week : 99; // out of season every listed week is final
-  const games0 = pairUp(wkRows).map(([a, b]) => ({ a, b, wk: week, ...matchupStatus(a, b, week, curWk, players, games) }));
-  const between = !!(inSeason && week > 1 && games0.length && games0.every((g) => g.status === "upcoming") && prevRows);
+  /* Playoff weeks (current week >= playoff_week_start) read the matchups from Sleeper's playoff bracket (seeds, stage and
+     placement labels, byes, Toilet Bowl) instead of the leftover regular-season pairings; see js/playoff-bracket.js */
+  const PW = league.settings.playoff_week_start || 15;
+  const pb = week >= PW && (inSeason || curWk === 99) ? await pbLoad(league, standings.map((t) => t.rosterId), curWk, players, games) : null;
+  const bkGames = (wk) => ((pb && pb.weeks[wk]) ? pb.weeks[wk].games : []).map((g) => ({ ...g, bk: true }));
+  const games0 = pb && pb.weeks[week] ? bkGames(week) : pairUp(wkRows).map(([a, b]) => ({ a, b, wk: week, ...matchupStatus(a, b, week, curWk, players, games) }));
+  const between = !!(inSeason && week > 1 && games0.length && games0.every((g) => g.status === "upcoming") && (prevRows || (pb && pb.weeks[week - 1])));
   const left = (x) => !x ? "" : x.pre + x.live === 0 ? "all done"
     : [x.pre ? `${x.pre} to play` : "", x.live ? `${x.live} live` : ""].filter(Boolean).join(" · "); // same as schLeft (schedule-data.js isn't loaded here)
   const card = (g, showPill) => {
@@ -55,24 +60,45 @@ boot(async () => {
     return `<div class="matchup st-${g.status}${pk ? " gotw" : ""}">${top ? `<div class="m-top">${badge}${showPill ? schStatusPillMini(g.status) : ""}</div>` : ""}${row(g.a, g.b)}${row(g.b, g.a)}</div>`;
   };
   /* Tag the Game of the Week (by roster_id pair) and list it first */
+  /* A playoff-bracket game (from pbLoad): label tag, seeded team chips, TBD slots as "Winner of (4) vs (5)" */
+  const pcard = (g, showPill) => {
+    const row = (rid, slot) => {
+      const t = rid != null ? teams.get(rid) : null;
+      if (!t) return `<div class="mrow tbd"><div class="team"><span class="avatar tbd-av" aria-hidden="true">?</span><div class="team-names"><span class="team-name">${esc(g["slot" + slot] || "To be decided")}</span><span class="owner">TBD</span></div></div><span class="mscore"><span class="score muted">–</span></span></div>`;
+      const p = (slot === "A" ? g.ap : g.bp) || 0, op = (slot === "A" ? g.bp : g.ap) || 0;
+      const lead = g.status !== "upcoming" && p > op;
+      const sub = g.status === "live" && g.left ? `<span class="m-left">${left(g.left[rid])}</span>` : "";
+      return `<div class="mrow ${lead ? "lead" : ""}">${teamChip(t, { sub: recordStr(t.wins, t.losses, t.ties), seed: g["seed" + slot] })}<span class="mscore">${g.status === "upcoming" ? '<span class="score muted">–</span>' : `<span class="score">${fmt(p)}</span>`}${sub}</span></div>`;
+    };
+    const pk = g.gotw;
+    const badge = pk ? `<a class="gotw-badge" href="${gotwHref(pk)}" title="${g.status === "final" ? "Reviewed" : "Picked"} in the weekly recap">⭐ Game of the Week</a>` : "";
+    return `<div class="matchup bk st-${g.status}${pk ? " gotw" : ""}"><div class="m-top"><span class="sched-tag ${g.tb ? "tb" : "po"}">${esc(g.label)}</span><span class="m-top-r">${badge}${schStatusPillMini(g.status)}</span></div>${row(g.a, "A")}${row(g.b, "B")}</div>`;
+  };
   const markGotw = (list) => {
-    for (const g of list) g.gotw = gotw(league.season, g.wk, g.a.roster_id, g.b.roster_id);
+    const rid = (x) => (x != null && typeof x === "object" ? x.roster_id : x);
+    for (const g of list) g.gotw = gotw(league.season, g.wk, rid(g.a), rid(g.b));
     return [...list.filter((g) => g.gotw), ...list.filter((g) => !g.gotw)];
+  };
+  /* Wild Card week: the bye teams with their seeds */
+  const byesNote = (list) => {
+    const wk = list[0] && list[0].bk ? list[0].wk : 0, byes = pb && pb.weeks[wk] ? pb.weeks[wk].byes : [];
+    return byes.length ? `<p class="note po-byes"><b>Byes:</b> ${byes.map((rid) => `${pbSeedTag(pb.seedOf[rid])} ${esc(teams.get(rid)?.teamName || "Roster " + rid)}`).join(" · ")}</p>` : "";
   };
   const section = (title, list, wkLabel) => {
     const st = weekStatus(list.map((g) => g.status));
     const mixed = new Set(list.map((g) => g.status)).size > 1;
     return `<div class="mu-sec"><h3 class="mu-h"><span>${wkLabel}</span> ${schStatusPillMini(st)} <span class="muted small">${title}</span></h3>
-      <div class="matchups">${markGotw(list).map((g) => card(g, mixed)).join("")}</div></div>`;
+      <div class="matchups">${markGotw(list).map((g) => (g.bk ? pcard(g, mixed) : card(g, mixed))).join("")}</div>${byesNote(list)}</div>`;
   };
   let html = "", anyLive = false;
   if (between) {
-    const prev = pairUp(prevRows).map(([a, b]) => ({ a, b, wk: week - 1, status: "final" }));
-    html = section("Last week", prev, `Week ${week - 1}`) + section("This week · no games yet", games0, `Week ${week}`);
+    const prevBk = pb && pb.weeks[week - 1] ? bkGames(week - 1) : null;
+    const prev = prevBk || pairUp(prevRows).map(([a, b]) => ({ a, b, wk: week - 1, status: "final" }));
+    html = section("Last week", prev, prevBk ? `Week ${week - 1} · ${PB_ROUND_NAMES[week - 1 - PW]}` : `Week ${week - 1}`) + section("This week · no games yet", games0, pb ? `Week ${week} · ${PB_ROUND_NAMES[week - PW]}` : `Week ${week}`);
   } else if (games0.length) {
     const st = weekStatus(games0.map((g) => g.status));
     anyLive = games0.some((g) => g.status === "live");
-    html = section(st === "final" ? "All games done" : st === "upcoming" ? "No games yet" : "Scores as of page load", games0, `Week ${week}`);
+    html = section(st === "final" ? "All games done" : st === "upcoming" ? "No games yet" : "Scores as of page load", games0, pb ? `Week ${week} · ${PB_ROUND_NAMES[week - PW]}` : `Week ${week}`);
   }
   $("#mu-title").textContent = between ? "Last Week & Up Next" : "This Week";
   $("#matchups").innerHTML = html ? html
@@ -104,9 +130,9 @@ boot(async () => {
   const pws = league.settings.playoff_week_start || 15;
   if (inSeason && week <= pws + 2) {
     const n = pws - week, chip = $("#playoff-chip");
-    const round = ["Round 1", "Semifinals", "Championship"][week - pws];
+    const round = PB_ROUND_NAMES[week - pws];
     chip.innerHTML = `<span class="dl-ico">🏆</span><span>${n > 0 ? `<b>Playoffs in ${n} week${n === 1 ? "" : "s"}</b> · start Week ${pws}`
-      : n === 0 ? `<b>Playoffs start this week</b> · Week ${pws} · Round 1` : `<b>Playoffs: Week ${week}</b> · ${round}`}</span>`;
+      : n === 0 ? `<b>Playoffs start this week</b> · Week ${pws} · ${PB_ROUND_NAMES[0]}` : `<b>Playoffs: Week ${week}</b> · ${round}`}</span>`;
     chip.href = `schedule.html?season=${league.season}&week=${Math.max(week, pws)}`;
     chip.hidden = false;
   }

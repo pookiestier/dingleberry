@@ -44,13 +44,13 @@ function avatarUrl(avatarId) {
 
 /* A small "avatar + team name + owner" chip used everywhere */
 /* link: true links the team name to its Team Info page */
-function teamChip(t, { lg = false, sub, link = false, playoff = false } = {}) {
+function teamChip(t, { lg = false, sub, link = false, playoff = false, seed = null } = {}) {
   let name = link ? `<a class="tlink" href="team-info.html?team=${t.rosterId}">${esc(t.teamName)}</a>` : esc(t.teamName);
   const badge = playoff ? playoffBadge(t.rosterId) : "";
   if (badge && !link) name = `<span class="tn">${name}</span>`;
   return `<div class="team">
     <img class="avatar ${lg ? "lg" : ""}" src="${avatarUrl(t.avatar)}" alt="" loading="lazy">
-    <div class="team-names"><span class="team-name">${name}${badge}</span>
+    <div class="team-names"><span class="team-name">${seed != null ? pbSeedTag(seed) : ""}${name}${badge}</span>
     <span class="owner">${sub ?? "@" + esc(t.owner)}</span></div></div>`;
 }
 

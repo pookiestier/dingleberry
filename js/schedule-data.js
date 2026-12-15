@@ -5,8 +5,10 @@
      pairings are only shown once the season's brackets are final, since Sleeper pre-fills placeholder ones)
    Playoff weeks are built from the brackets, so every playoff / toilet-bowl game is labeled; a franchise is
    its Sleeper roster slot (roster_id), which carries across seasons via previous_league_id. */
-const SCH_WINNER_LABEL = (m) => m.p === 1 ? "Championship" : m.p === 3 ? "3rd-place game" : m.p === 5 ? "5th-place game" : m.r === 1 ? "Playoffs · Round 1" : "Semifinal";
-const SCH_LOSER_LABEL = (m) => m.p === 1 ? "Toilet Bowl final" : m.p === 3 ? "Toilet Bowl · 7th-place game" : "Toilet Bowl · Round 1";
+/* Game labels come from the shared playoff engine (js/playoff-bracket.js): "Wild Card", "Semifinal", "Championship",
+   "3rd Place Game", "5th Place Game", "Toilet Bowl Final", "Toilet Bowl · 7th Place Game" */
+const SCH_WINNER_LABEL = (m) => pbLabel(m, "w");
+const SCH_LOSER_LABEL = (m) => pbLabel(m, "l");
 const schTeamHref = (rid) => `team-info.html?team=${rid}`;
 const schName = (S, rid) => S.owners[rid]?.team || `Team ${S.owners[rid]?.name || "?"}`;
 
@@ -50,7 +52,7 @@ function schBuildPast(s) {
 }
 
 async function loadSchedules() {
-  const [{ league, state, teams }, history] = await Promise.all([loadLeague(), loadHistory()]);
+  const [{ league, state, teams, standings }, history] = await Promise.all([loadLeague(), loadHistory()]);
   const W = league.settings.playoff_week_start || 15;
   const regWeeks = Array.from({ length: W - 1 }, (_, i) => i + 1);
   const inSeason = inLeagueSeason(state, league);
@@ -73,7 +75,17 @@ async function loadSchedules() {
     const status = wk < liveWeek ? "final" : wk > liveWeek ? "upcoming" : weekStatus(games.map((g) => g.status));
     S.weeks.push({ wk, playoff: false, games, byes: [], status });
   });
-  for (let r = 1; r <= 3; r++) S.weeks.push({ wk: W + r - 1, playoff: true, round: r, games: [], byes: [], status: "upcoming", tbd: true });
+  /* Playoff weeks: once the regular season is over (current week >= playoff_week_start) they come from Sleeper's
+     winners/losers brackets, with seeds, stage/placement labels and "Winner of (4) vs (5)" for slots not decided yet.
+     Before that (or if the bracket can't be read) they stay "set once Week 14 is final". */
+  const pb = await pbLoad(league, standings.map((t) => t.rosterId), liveWeek, players, nflGames);
+  S.seedOf = pb ? pb.seedOf : null;
+  S.playoffSeed = pb ? pb.playoffSeed : null;
+  for (let r = 1; r <= 3; r++) {
+    const wk = W + r - 1, bw = pb && pb.weeks[wk];
+    if (bw) S.weeks.push({ wk, playoff: true, round: r, games: bw.games, byes: bw.byes, status: weekStatus(bw.games.map((g) => g.status)) });
+    else S.weeks.push({ wk, playoff: true, round: r, games: [], byes: [], status: "upcoming", tbd: true });
+  }
 
   const seasons = [S, ...history.seasons.map(schBuildPast)].sort((a, b) => b.season - a.season);
   for (const x of seasons) for (const w of x.weeks) if (!w.status) w.status = "final";
@@ -148,7 +160,7 @@ async function loadSchedules() {
   return { league, state, teams, seasons, currentWeek: openWeek, rivalries };
 }
 
-const schRoundName = (w) => !w.playoff ? `Week ${w.wk}` : `Week ${w.wk} · ${["Playoffs Round 1", "Semifinals", "Championship"][w.round - 1]}`;
+const schRoundName = (w) => !w.playoff ? `Week ${w.wk}` : `Week ${w.wk} · ${PB_ROUND_NAMES[w.round - 1]}`;
 const schStatusPill = (st) => st === "live" ? '<span class="pill live">Live</span>' : st === "upcoming" ? '<span class="pill">Upcoming</span>' : '<span class="pill final">Final</span>';
 
 /* Players-left text for a live matchup side ({pre, live, done} from startersProgress) */
