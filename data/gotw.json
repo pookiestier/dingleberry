@@ -112,6 +112,20 @@
       ],
       "label": "T-Time vs. Saquon McConkey",
       "recap": "2026-13"
+    },
+    {
+      "season": "2026",
+      "week": 15,
+      "roster_ids": [
+        3,
+        7
+      ],
+      "owner_ids": [
+        "859589535099666432",
+        "832463591750868992"
+      ],
+      "label": "Pound the A-Gap vs. T-Time",
+      "recap": "2026-14"
     }
   ]
 }

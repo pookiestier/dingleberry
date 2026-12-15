@@ -2,6 +2,12 @@
   "_howto": "Add an entry: run scripts/add_changelog.py --title '...' --summary '...' [--link path] [--date YYYY-MM-DD]. The script prepends the entry (newest first). Date is a calendar date in America/Chicago. The first entry's title is used on the home page 'Latest update' line. Then run scripts/publish.sh. Also add a matching note to Lucas's private Page, 'Dingleberry site log'.",
   "entries": [
     {
+      "date": "2026-12-15",
+      "title": "Week 14 recap: The Bye Thief",
+      "summary": "The Week 14 recap is up, covering CTE & Felonies taking the 2-seed bye, T-Time's Game of the Week win, the final playoff field and seeds, the final draft pick order, and the Week 15 wild card matchups.",
+      "link": "power.html?recap=2026-14#recap"
+    },
+    {
       "date": "2026-12-08",
       "title": "Week 13 recap: Nine Hundredths",
       "summary": "The Week 13 recap is up, covering CTE & Felonies' 0.09-point win, the playoff race, and what every bubble team needs in Week 14.",
