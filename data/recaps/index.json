@@ -3,6 +3,12 @@
   "recaps": [
     {
       "season": "2026",
+      "week": 15,
+      "title": "Upset Season",
+      "file": "2026-week15.md"
+    },
+    {
+      "season": "2026",
       "week": 14,
       "title": "The Bye Thief",
       "file": "2026-week14.md"
