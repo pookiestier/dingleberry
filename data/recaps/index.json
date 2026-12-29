@@ -3,6 +3,12 @@
   "recaps": [
     {
       "season": "2026",
+      "week": 16,
+      "title": "The 5-Seed Crashes the Party",
+      "file": "2026-week16.md"
+    },
+    {
+      "season": "2026",
       "week": 15,
       "title": "Upset Season",
       "file": "2026-week15.md"

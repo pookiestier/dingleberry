@@ -140,6 +140,20 @@
       ],
       "label": "CTE & Felonies vs. Saquon McConkey",
       "recap": "2026-15"
+    },
+    {
+      "season": "2026",
+      "week": 17,
+      "roster_ids": [
+        4,
+        7
+      ],
+      "owner_ids": [
+        "854100239546724352",
+        "832463591750868992"
+      ],
+      "label": "CTE & Felonies vs. T-Time",
+      "recap": "2026-16"
     }
   ]
 }

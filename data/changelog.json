@@ -2,6 +2,12 @@
   "_howto": "Add an entry: run scripts/add_changelog.py --title '...' --summary '...' [--link path] [--date YYYY-MM-DD]. The script prepends the entry (newest first). Date is a calendar date in America/Chicago. The first entry's title is used on the home page 'Latest update' line. Then run scripts/publish.sh. Also add a matching note to Lucas's private Page, 'Dingleberry site log'.",
   "entries": [
     {
+      "date": "2026-12-29",
+      "title": "Week 16 recap: The 5-Seed Crashes the Party",
+      "summary": "The Week 16 recap is up, covering T-Time's upset of ffrey, the Week 17 championship matchup, the final consolation placings, and the Week 17 Game of the Week. The Week 15 recap was also corrected to show the right Toilet Bowl Final and 7th Place Game matchups.",
+      "link": "power.html?recap=2026-16#recap"
+    },
+    {
       "date": "2026-12-22",
       "title": "Week 15 recap: Upset Season",
       "summary": "The Week 15 recap is up, covering T-Time's and Saquon McConkey's wild card upsets, the Week 16 semifinal matchups, the Toilet Bowl, and the Week 16 Game of the Week. The Week 14 recap was also updated with Sleeper's stat-corrected scores.",
